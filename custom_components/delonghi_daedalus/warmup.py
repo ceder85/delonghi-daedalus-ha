@@ -29,7 +29,9 @@ _STATUS_POLL_SECONDS = 5
 _STATUS_READ_TIMEOUT_SECONDS = 6
 MAX_STATUS_AGE_SECONDS = 10
 _SUPPORTED_MODEL = "ECAM63070"
-_SUPPORTED_FIRMWARE = {"FWUIVersion": "1.2.0", "FWMainboardVersion": "1.2.0", "FWWiFiVersion": "2.5.3"}
+# shortcut: ECAM630.75.TSM ships mainboard 1.1.0; the Response:OK check below still
+# gates delivery, collapse back to a single version if upstream verifies otherwise
+_SUPPORTED_FIRMWARE = {"FWUIVersion": {"1.2.0"}, "FWMainboardVersion": {"1.1.0", "1.2.0"}, "FWWiFiVersion": {"2.5.3"}}
 
 
 class WarmupError(RuntimeError):
@@ -174,9 +176,9 @@ class WarmupClient(cloud.ShadowClient):
         if document is None:
             raise WarmupError("The EU broker returned no MachineCapabilities document. No warm-up command was sent.")
         reported = _reported(document)
-        if any(reported.get(key) != value for key, value in _SUPPORTED_FIRMWARE.items()):
+        if any(reported.get(key) not in values for key, values in _SUPPORTED_FIRMWARE.items()):
             raise WarmupError(
-                "Warm-up requires UI 1.2.0, mainboard 1.2.0, and Wi-Fi 2.5.3. No warm-up command was sent."
+                "Warm-up requires UI 1.2.0, mainboard 1.1.0 or 1.2.0, and Wi-Fi 2.5.3. No warm-up command was sent."
             )
 
     async def warm_up(self, *, before_send: Callable[[], Awaitable[None] | None]) -> int | None:

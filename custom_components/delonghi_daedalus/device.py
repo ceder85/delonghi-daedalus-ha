@@ -92,7 +92,8 @@ class DaedalusDevice:
         coordinator = self._coordinator
         entry = coordinator.entry
         registry = device_registry.async_get(coordinator.hass)
-        if existing := registry.async_get_device(identifiers=self._identifiers):
+        identifier = next(iter(self._identifiers))
+        if existing := registry.async_get_device_by_identifier(identifier, entry.entry_id):
             for field in ("name", "model", "sw_version"):
                 if value := getattr(existing, field):
                     self._metadata[field] = value
@@ -102,7 +103,7 @@ class DaedalusDevice:
         @callback
         def _update_metadata() -> None:
             self._refresh_metadata()
-            device = registry.async_get_device(identifiers=self._identifiers)
+            device = registry.async_get_device_by_identifier(identifier, entry.entry_id)
             if device is None:
                 return
             changes = {key: value for key, value in self._metadata.items() if getattr(device, key) != value}
