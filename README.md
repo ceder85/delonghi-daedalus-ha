@@ -7,6 +7,27 @@ Home Assistant custom integration for **modern De'Longhi machines** that ship th
 > **Status: beta.** Monitor the machine over the local network or with optional
 > read-only cloud telemetry.
 
+## Changes in this fork
+
+Personal fork of [`sk7n4k3d/delonghi-daedalus-ha`](https://github.com/sk7n4k3d/delonghi-daedalus-ha),
+branch `fix/ecam630-75-warmup`, based on v1.9.15. Two changes:
+
+1. **Warm-up on the ECAM630.75.TSM.** The upstream warm-up firmware gate
+   requires mainboard `1.2.0`. The **PrimaDonna Aromatic ECAM630.75.TSM** ships
+   mainboard `1.1.0` (UI `1.2.0`, Wi-Fi `2.5.3`) and was rejected with
+   "Warm-up requires UI 1.2.0, mainboard 1.2.0, and Wi-Fi 2.5.3". The gate now
+   accepts mainboard `1.1.0` **or** `1.2.0`. Safety is unchanged: the machine
+   must still answer `Response: OK` before the warm-up counts as delivered.
+   Verified working on a real machine, 2026-12-25.
+2. **Deprecation fix.** `device.py` called the deprecated
+   `device_registry.async_get_device` (removed in HA 2027.8.0); replaced with
+   `async_get_device_by_identifier`.
+
+Everything else is untouched upstream code. Use this repository's issues for
+problems with these two changes; use the
+[upstream issue tracker](https://github.com/sk7n4k3d/delonghi-ha/issues) for
+everything else.
+
 This README describes the Daedalus **0.5.3** source tree. Check the
 [latest published release](https://github.com/sk7n4k3d/delonghi-daedalus-ha/releases/latest)
 for the available version. See the [tagged v0.4.7 README](https://github.com/sk7n4k3d/delonghi-daedalus-ha/blob/v0.4.7/README.md)
@@ -132,6 +153,7 @@ before sharing them publicly.
 |---|---|
 | Eletta Ultra | Monitoring |
 | PrimaDonna Aromatic ECAM63070 | [Monitoring](https://github.com/sk7n4k3d/delonghi-ha/issues/55) and [opt-in warm-up for the verified EU firmware](https://github.com/sk7n4k3d/delonghi-ha/pull/59) |
+| PrimaDonna Aromatic ECAM630.75.TSM | Monitoring and opt-in warm-up in this fork (mainboard 1.1.0, verified 2026-12-25) |
 
 ## Source of truth
 
